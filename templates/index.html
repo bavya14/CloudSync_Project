@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CloudSync Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<main class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <div>
+            <h1>☁️ CloudSync</h1>
+
+            <p class="subtitle">
+                Intelligent File Synchronization Across Cloud Platforms
+            </p>
+        </div>
+
+        <div class="status">
+            🟢 System Online
+        </div>
+
+    </div>
+
+
+    <!-- DASHBOARD STATISTICS -->
+    <section class="dashboard">
+
+        <div class="stat-card">
+            <h3>📁 Total Files</h3>
+            <p>{{ total_files }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>☁️ Cloud A</h3>
+            <p>{{ cloud_a_files }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>☁️ Cloud B</h3>
+            <p>{{ cloud_b_files }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>💾 Backup</h3>
+            <p>{{ backup_files }}</p>
+        </div>
+
+    </section>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- UPLOAD SECTION -->
+    <section class="card">
+
+        <h2>📤 Upload & Synchronize</h2>
+
+        <p>
+            Upload a file and CloudSync will automatically synchronize it
+            to Cloud A, Cloud B, and Backup storage.
+        </p>
+
+        <form action="{{ url_for('upload_file') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="file"
+                   name="file"
+                   required>
+
+            <button type="submit">
+                ☁️ Upload & Sync
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- SYNCHRONIZED FILES -->
+    <section class="card">
+
+        <h2>📁 Synchronized Files</h2>
+
+        {% if files %}
+
+            <div class="file-list">
+
+                {% for file in files %}
+
+                    <div class="file-item">
+
+                        <div class="file-name">
+                            📄 {{ file }}
+                        </div>
+
+                        <div class="sync-status">
+                            🟢 Synced
+                        </div>
+
+                        <div class="actions">
+
+                            <a class="download-btn"
+                               href="{{ url_for('download_file', filename=file) }}">
+                                ⬇️ Download
+                            </a>
+
+                            <form action="{{ url_for('delete_file', filename=file) }}"
+                                  method="POST"
+                                  style="display:inline;">
+
+                                <button class="delete-btn"
+                                        type="submit"
+                                        onclick="return confirm('Delete this file from all storage locations?');">
+
+                                    🗑️ Delete
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                📂<br>
+                No files synchronized yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- CLOUD STATUS -->
+    <section class="card">
+
+        <h2>☁️ Cloud Synchronization Status</h2>
+
+        <div class="cloud-status-grid">
+
+            <div class="cloud-status-card">
+
+                <h3>Cloud A</h3>
+
+                <p>🟢 Active</p>
+
+                <span>
+                    {{ cloud_a_files }} files synchronized
+                </span>
+
+            </div>
+
+
+            <div class="cloud-status-card">
+
+                <h3>Cloud B</h3>
+
+                <p>🟢 Active</p>
+
+                <span>
+                    {{ cloud_b_files }} files synchronized
+                </span>
+
+            </div>
+
+
+            <div class="cloud-status-card">
+
+                <h3>Backup Storage</h3>
+
+                <p>🟢 Active</p>
+
+                <span>
+                    {{ backup_files }} files backed up
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SYNC HISTORY -->
+    <section class="card">
+
+        <h2>📜 Sync Activity History</h2>
+
+        {% if history %}
+
+            <div class="history-list">
+
+                {% for item in history %}
+
+                    <div class="history-item">
+
+                        <div class="history-icon">
+                            📄
+                        </div>
+
+                        <div class="history-details">
+
+                            <h3>{{ item.filename }}</h3>
+
+                            <p class="history-action">
+                                {{ item.action }}
+                            </p>
+
+                            <p class="history-status">
+                                🟢 {{ item.status }}
+                            </p>
+
+                        </div>
+
+                        <div class="history-time">
+                            {{ item.time }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                📜<br>
+                No synchronization activity yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+
+uploads/
+cloud_storage/
+
+sync_history.json
+
+.env
